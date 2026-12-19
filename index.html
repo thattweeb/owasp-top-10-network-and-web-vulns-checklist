@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OWASP Top 10:2025 — Web & Network VAPT Checklist</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --hover-card: #111419;
+      --border: #2a2f3a;
+      --text: #e6edf3;
+      --muted: #8b949e;
+
+      --crit-bg: #3b1219;
+      --crit-tx: #ff5c6c;
+      --high-bg: #3a1f0b;
+      --high-tx: #ff8c3a;
+      --med-bg: #0d2542;
+      --med-tx: #4da3ff;
+      --low-bg: #122e22;
+      --low-tx: #45d483;
+
+      --check-green: #238636;
+      --check-border: #2ea043;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      padding: 36px 20px 80px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .reset-btn {
+      background-color: var(--hover-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      background-color: #191e26;
+      border-color: #3d4452;
+    }
+
+    /* Progress Bar */
+    .progress-card {
+      background-color: var(--hover-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+
+    .progress-meta strong {
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #1a1f28;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #238636, #45d483);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .search-input {
+      width: 100%;
+      background-color: var(--hover-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: #4da3ff;
+    }
+
+    .filter-rows {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-right: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .filter-btn {
+      background-color: var(--hover-card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: #424a59;
+    }
+
+    .filter-btn.active {
+      color: #ffffff;
+      border-color: #5a6578;
+      background-color: #1c222d;
+    }
+
+    .filter-btn.active[data-severity="Critical"] {
+      background-color: var(--crit-bg);
+      color: var(--crit-tx);
+      border-color: rgba(255, 92, 108, 0.45);
+    }
+
+    .filter-btn.active[data-severity="High"] {
+      background-color: var(--high-bg);
+      color: var(--high-tx);
+      border-color: rgba(255, 140, 58, 0.45);
+    }
+
+    .filter-btn.active[data-severity="Medium"] {
+      background-color: var(--med-bg);
+      color: var(--med-tx);
+      border-color: rgba(77, 163, 255, 0.45);
+    }
+
+    .filter-btn.active[data-severity="Low"] {
+      background-color: var(--low-bg);
+      color: var(--low-tx);
+      border-color: rgba(69, 212, 131, 0.45);
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 30px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .section-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .item:hover {
+      background-color: var(--hover-card);
+      border-color: var(--border);
+    }
+
+    /* Severity Pill Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+    }
+
+    .badge.Critical {
+      background-color: var(--crit-bg);
+      color: var(--crit-tx);
+    }
+
+    .badge.High {
+      background-color: var(--high-bg);
+      color: var(--high-tx);
+    }
+
+    .badge.Medium {
+      background-color: var(--med-bg);
+      color: var(--med-tx);
+    }
+
+    .badge.Low {
+      background-color: var(--low-bg);
+      color: var(--low-tx);
+    }
+
+    /* Circular Checkbox */
+    .circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #484f58;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .item:hover .circle {
+      border-color: #7c8594;
+    }
+
+    .circle svg {
+      width: 13px;
+      height: 13px;
+      stroke: #ffffff;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.65);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .item.checked .circle {
+      background-color: var(--check-green);
+      border-color: var(--check-border);
+    }
+
+    .item.checked .circle svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Label & Domain Tag */
+    .label {
+      font-size: 0.95rem;
+      color: var(--text);
+      flex: 1;
+      transition: color 0.15s ease;
+    }
+
+    .item.checked .label {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .domain-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background-color: rgba(255, 255, 255, 0.02);
+      border-radius: 6px;
+      padding: 2px 8px;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background-color: var(--hover-card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      display: none;
+    }
+
+    @media (max-width: 560px) {
+      .item {
+        gap: 10px;
+        padding: 10px 8px;
+      }
+      .badge {
+        min-width: 70px;
+        font-size: 0.73rem;
+        padding: 3px 9px;
+      }
+      .label {
+        font-size: 0.88rem;
+      }
+      .domain-tag {
+        font-size: 0.68rem;
+        padding: 2px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>OWASP Top 10:2025 — Web &amp; Network VAPT Checklist</h1>
+          <p class="subtitle">Click any row to mark it checked. Progress saves automatically in your browser.</p>
+        </div>
+        <button id="resetBtn" class="reset-btn" type="button">Reset</button>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-meta">
+          <span id="progressText"><strong>0 / 48</strong> checked</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search checks (e.g., SSRF, SMB, TLS, SQLi, Kerberoasting)..."
+          aria-label="Search checklist"
+        />
+
+        <div class="filter-rows">
+          <div class="filter-group" role="group" aria-label="Filter by domain">
+            <span class="filter-label">Domain:</span>
+            <button class="filter-btn active" data-domain="All" type="button">All</button>
+            <button class="filter-btn" data-domain="Web" type="button">Web</button>
+            <button class="filter-btn" data-domain="Network" type="button">Network</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Filter by severity">
+            <span class="filter-label">Severity:</span>
+            <button class="filter-btn active" data-severity="All" type="button">All</button>
+            <button class="filter-btn" data-severity="Critical" type="button">Critical</button>
+            <button class="filter-btn" data-severity="High" type="button">High</button>
+            <button class="filter-btn" data-severity="Medium" type="button">Medium</button>
+            <button class="filter-btn" data-severity="Low" type="button">Low</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="checklistRoot"></main>
+    <div id="emptyState" class="empty-state">No checklist items match your current filters or search.</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "owasp_top10_2025_web_network_v1";
+
+    const sections = [
+      {
+        title: "1. A01:2025 Broken Access Control (includes SSRF)",
+        items: [
+          { severity: "Critical", domain: "Web", name: "Horizontal & Vertical Privilege Escalation / IDOR" },
+          { severity: "High", domain: "Web", name: "Server-Side Request Forgery (SSRF) to Internal Services" },
+          { severity: "High", domain: "Web", name: "Missing Auth on API Endpoints / Admin Routes" },
+          { severity: "High", domain: "Network", name: "Flat Network Architecture / Missing VLAN Segmentation" },
+          { severity: "High", domain: "Network", name: "Unisolated Guest Wi-Fi Reaching Corporate LAN" }
+        ]
+      },
+      {
+        title: "2. A02:2025 Security Misconfiguration",
+        items: [
+          { severity: "Critical", domain: "Web", name: "Exposed .env, .git, or Backup Files" },
+          { severity: "Medium", domain: "Web", name: "Permissive CORS / Directory Listing Enabled" },
+          { severity: "Low", domain: "Web", name: "Missing Security Headers (CSP, HSTS, X-Frame-Options)" },
+          { severity: "High", domain: "Network", name: "Exposed Admin Ports (RDP 3389, SSH 22, DBs)" },
+          { severity: "High", domain: "Network", name: "Anonymous FTP (21) or SMB Null Sessions (445)" },
+          { severity: "Medium", domain: "Network", name: "SNMP Default Community Strings (public/private)" },
+          { severity: "Medium", domain: "Network", name: "DNS Zone Transfer (AXFR) Enabled" }
+        ]
+      },
+      {
+        title: "3. A03:2025 Software Supply Chain Failures",
+        items: [
+          { severity: "High", domain: "Web", name: "Outdated / Vulnerable Third-Party Libraries & Frameworks" },
+          { severity: "High", domain: "Web", name: "Compromised or Unverified CDN / Package Dependencies" },
+          { severity: "Critical", domain: "Network", name: "Unpatched RCE Flaws in Network Services (e.g., SMBv1)" },
+          { severity: "Medium", domain: "Network", name: "Outdated Firmware on Routers, Switches & Firewalls" }
+        ]
+      },
+      {
+        title: "4. A04:2025 Cryptographic Failures",
+        items: [
+          { severity: "High", domain: "Web", name: "Sensitive Data / Passwords Transmitted Over HTTP" },
+          { severity: "Medium", domain: "Web", name: "Weak Password Hashing or Hardcoded Secrets in Client JS" },
+          { severity: "Medium", domain: "Network", name: "Outdated SSL/TLS (1.0/1.1) & Weak Cipher Suites" },
+          { severity: "Medium", domain: "Network", name: "Expired or Self-Signed TLS Certificates" },
+          { severity: "Medium", domain: "Network", name: "SMB Signing Disabled (NTLM Relay Risk)" }
+        ]
+      },
+      {
+        title: "5. A05:2025 Injection (includes XSS)",
+        items: [
+          { severity: "Critical", domain: "Web", name: "SQL Injection (SQLi) & NoSQL Injection" },
+          { severity: "Critical", domain: "Web", name: "OS Command Injection" },
+          { severity: "Critical", domain: "Web", name: "Server-Side Template Injection (SSTI)" },
+          { severity: "High", domain: "Web", name: "Cross-Site Scripting (XSS) — Stored / Reflected / DOM" },
+          { severity: "High", domain: "Web", name: "LDAP / XPath / XXE Injection" },
+          { severity: "High", domain: "Network", name: "Command Injection in Network Appliance Web Panels" }
+        ]
+      },
+      {
+        title: "6. A06:2025 Insecure Design",
+        items: [
+          { severity: "High", domain: "Web", name: "Business Logic Flaws (Price/Flow Manipulation)" },
+          { severity: "Medium", domain: "Web", name: "Missing Rate Limiting / Brute-Force Protection" },
+          { severity: "High", domain: "Network", name: "Shared Local Admin Passwords Across Hosts" },
+          { severity: "High", domain: "Network", name: "Legacy Protocols Enabled (Telnet 23, HTTP 80, LLMNR/NBT-NS)" }
+        ]
+      },
+      {
+        title: "7. A07:2025 Authentication Failures",
+        items: [
+          { severity: "Critical", domain: "Web", name: "Default or Weak Admin Panel Credentials" },
+          { severity: "High", domain: "Web", name: "Broken Session Management / Weak JWT Secret ('none' alg)" },
+          { severity: "Medium", domain: "Web", name: "Missing MFA on Privileged Accounts" },
+          { severity: "Critical", domain: "Network", name: "Default Credentials on Routers, Switches & DBs" },
+          { severity: "Critical", domain: "Network", name: "Kerberoasting / Weak AD Service Account Passwords" }
+        ]
+      },
+      {
+        title: "8. A08:2025 Software or Data Integrity Failures",
+        items: [
+          { severity: "High", domain: "Web", name: "Insecure Deserialization" },
+          { severity: "High", domain: "Web", name: "Unrestricted File Upload (RCE Risk)" },
+          { severity: "Medium", domain: "Web", name: "Missing Subresource Integrity (SRI) on External Scripts" },
+          { severity: "Medium", domain: "Network", name: "Unsigned Software/Firmware Updates or Unverified Scripts" }
+        ]
+      },
+      {
+        title: "9. A09:2025 Security Logging & Alerting Failures",
+        items: [
+          { severity: "Medium", domain: "Web", name: "Failed Logins & Privilege Changes Not Logged" },
+          { severity: "Low", domain: "Web", name: "Missing Alerting on Repeated Suspicious Requests" },
+          { severity: "Medium", domain: "Network", name: "Missing Centralized Logging / SIEM Forwarding" },
+          { severity: "Low", domain: "Network", name: "Disabled Audit Logs on Firewalls & Domain Controllers" }
+        ]
+      },
+      {
+        title: "10. A10:2025 Mishandling of Exceptional Conditions",
+        items: [
+          { severity: "Medium", domain: "Web", name: "Verbose Error Messages & Stack Traces Exposed" },
+          { severity: "Medium", domain: "Web", name: "Fail-Open Behavior on Auth/Validation Errors" },
+          { severity: "Low", domain: "Network", name: "Service Banner Grabbing / Version Disclosure" },
+          { severity: "Low", domain: "Network", name: "ICMP Timestamp / Unnecessary Error Responses" }
+        ]
+      }
+    ];
+
+    let activeDomain = "All";
+    let activeSeverity = "All";
+    let searchQuery = "";
+    let checkedState = loadState();
+
+    const checklistRoot = document.getElementById("checklistRoot");
+    const emptyState = document.getElementById("emptyState");
+    const progressText = document.getElementById("progressText");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressFill = document.getElementById("progressFill");
+    const searchInput = document.getElementById("searchInput");
+    const resetBtn = document.getElementById("resetBtn");
+    const domainButtons = document.querySelectorAll("[data-domain]");
+    const severityButtons = document.querySelectorAll("[data-severity]");
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
+      } catch (err) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function updateProgress() {
+      let total = 0;
+      let completed = 0;
+      sections.forEach((sec, sIdx) => {
+        sec.items.forEach((_, iIdx) => {
+          total++;
+          if (checkedState[`${sIdx}-${iIdx}`]) completed++;
+        });
+      });
+      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+      progressText.innerHTML = `<strong>${completed} / ${total}</strong> checked`;
+      progressPercent.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function renderChecklist() {
+      checklistRoot.innerHTML = "";
+      let visibleCount = 0;
+      const query = searchQuery.trim().toLowerCase();
+
+      sections.forEach((sec, sIdx) => {
+        const filteredItems = sec.items
+          .map((item, iIdx) => ({ ...item, id: `${sIdx}-${iIdx}` }))
+          .filter((item) => {
+            const matchesDomain = activeDomain === "All" || item.domain === activeDomain;
+            const matchesSeverity = activeSeverity === "All" || item.severity === activeSeverity;
+            const matchesSearch =
+              !query ||
+              item.name.toLowerCase().includes(query) ||
+              item.domain.toLowerCase().includes(query) ||
+              item.severity.toLowerCase().includes(query) ||
+              sec.title.toLowerCase().includes(query);
+            return matchesDomain && matchesSeverity && matchesSearch;
+          });
+
+        if (filteredItems.length === 0) return;
+        visibleCount += filteredItems.length;
+
+        const secCompleted = filteredItems.filter((it) => checkedState[it.id]).length;
+
+        const sectionEl = document.createElement("section");
+        sectionEl.className = "section";
+
+        const headerEl = document.createElement("div");
+        headerEl.className = "section-header";
+        headerEl.innerHTML = `
+          <h2 class="section-title">${sec.title}</h2>
+          <span class="section-count">${secCompleted} / ${filteredItems.length}</span>
+        `;
+
+        const listEl = document.createElement("div");
+        listEl.className = "item-list";
+
+        filteredItems.forEach((item) => {
+          const isChecked = Boolean(checkedState[item.id]);
+          const row = document.createElement("div");
+          row.className = `item${isChecked ? " checked" : ""}`;
+          row.setAttribute("role", "checkbox");
+          row.setAttribute("aria-checked", String(isChecked));
+          row.setAttribute("tabindex", "0");
+
+          row.innerHTML = `
+            <span class="badge ${item.severity}">${item.severity}</span>
+            <span class="circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span class="label">${item.name}</span>
+            <span class="domain-tag">${item.domain}</span>
+          `;
+
+          const toggleItem = () => {
+            if (checkedState[item.id]) {
+              delete checkedState[item.id];
+            } else {
+              checkedState[item.id] = true;
+            }
+            saveState();
+            updateProgress();
+            renderChecklist();
+          };
+
+          row.addEventListener("click", toggleItem);
+          row.addEventListener("keydown", (e) => {
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault();
+              toggleItem();
+            }
+          });
+
+          listEl.appendChild(row);
+        });
+
+        sectionEl.appendChild(headerEl);
+        sectionEl.appendChild(listEl);
+        checklistRoot.appendChild(sectionEl);
+      });
+
+      emptyState.style.display = visibleCount === 0 ? "block" : "none";
+      updateProgress();
+    }
+
+    domainButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        domainButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeDomain = btn.dataset.domain;
+        renderChecklist();
+      });
+    });
+
+    severityButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        severityButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeSeverity = btn.dataset.severity;
+        renderChecklist();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderChecklist();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      checkedState = {};
+      saveState();
+      renderChecklist();
+    });
+
+    renderChecklist();
+  </script>
+</body>
+</html>
